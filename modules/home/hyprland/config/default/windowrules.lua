@@ -14,6 +14,17 @@ hl.window_rule({
   opacity = "0.85 0.85"
 })
 
+-- ##===> Maximize requests
+-- ############################################
+-- Apps that persist their window state (kitty's remember_window_size,
+-- firefox's sizemode) ask to be maximized on launch once they were ever
+-- closed maximized, so every new window opened full screen. Tiling decides
+-- the size here; maximizing stays available deliberately through SUPER+F.
+hl.window_rule({
+  match = { class = "^(.*)$" },
+  suppress_event = "maximize"
+})
+
 -- ##===> Picture In Picture
 -- ############################################
 hl.window_rule({
