@@ -23,9 +23,9 @@ in
       discord-ptb
       gh
       nodejs
-      python3
-      python3Packages.pip
-      python3Packages.holidays
+      # Libraries must be baked into the interpreter: listed as separate
+      # packages they land on PATH but not on python3's import path.
+      (python3.withPackages (ps: [ ps.pip ps.holidays ps.requests ]))
       jdk
       maven
       libnotify
