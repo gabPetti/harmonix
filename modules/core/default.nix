@@ -13,6 +13,7 @@
     ./internationalisation.nix
     ./network.nix
     ./nix-ld.nix
+    ./steam.nix
     ./virtualization.nix
     ./vpn.nix
     ./xdg.nix
