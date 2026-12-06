@@ -156,12 +156,12 @@ hl.bind("SUPER + SHIFT + Q", hl.dsp.window.kill(), { description = "Kill window"
 hl.bind("SUPER + Space", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle floating mode" })
 hl.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = "maximized" }), { description = "Toggle Fullscreen" })
 hl.bind(
-	"SUPER + SHIFT + K",
+	"SUPER + SHIFT + L",
 	hl.dsp.window.move({ workspace = "+1" }),
 	{ description = "Move window to next workspace" }
 )
 hl.bind(
-	"SUPER + SHIFT + J",
+	"SUPER + SHIFT + H",
 	hl.dsp.window.move({ workspace = "-1" }),
 	{ description = "Move window to prior workspace" }
 )
