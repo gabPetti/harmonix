@@ -27,6 +27,7 @@
     ../../modules/home/spotify
     ../../modules/home/pinta
     ../../modules/home/gnome-calculator
+    ../../modules/home/qbittorrent
   ];
 
   services.playerctld.enable = true;
