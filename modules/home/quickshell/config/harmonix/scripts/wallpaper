@@ -46,12 +46,25 @@ FRAME_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/harmonix/wallpaper-frames"
 MODE_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/harmonix/color-mode"
 
 # What `fetch` looks for when it isn't given a query. One is drawn at random
-# per call: a single fixed query returns the same handful of images however
-# the API is sorted, where a register of related ones keeps the results
-# varied without wandering out of the theme.
+# per call: a single query returns the same handful of images however the API
+# is sorted, so a spread of unrelated subjects is what keeps the results
+# varied. Each needs enough top-rated matches at the resolution floor below to
+# be worth drawing -- "nebula" and "medieval castle" each had under ten.
 THEMES=(
+  "landscape"
+  "mountains"
+  "forest"
+  "ocean"
+  "space"
+  "city night"
+  "architecture"
+  "abstract"
+  "minimalist"
+  "japan"
+  "desert"
+  "fog"
+  "aurora"
   "dark fantasy"
-  "medieval castle"
 )
 
 list() {
@@ -226,8 +239,13 @@ apply() {
 
 # Wallhaven's search API is open for SFW results, so there is no key to keep
 # out of the repo. categories=100 is "general" (no anime, no people) and
-# purity=100 is SFW; sorting=random is what makes the button worth pressing
-# twice.
+# purity=100 is SFW.
+#
+# Quality comes from sorting=toplist over the past year -- what Wallhaven's
+# users actually favourited, rather than sorting=random's unvetted uploads --
+# plus a 1440p floor. Toplist order is fixed, so the variety that random
+# sorting used to give comes instead from drawing one of the page's results
+# at random.
 fetch() {
   local query=${1:-${THEMES[RANDOM % ${#THEMES[@]}]}}
   local json url dest
@@ -236,14 +254,16 @@ fetch() {
     --data-urlencode "q=$query" \
     --data-urlencode "categories=100" \
     --data-urlencode "purity=100" \
-    --data-urlencode "sorting=random" \
+    --data-urlencode "sorting=toplist" \
+    --data-urlencode "topRange=1y" \
     --data-urlencode "atleast=1920x1080" \
     --data-urlencode "ratios=16x9"); then
     notify-send "Wallpaper" "Could not reach Wallhaven"
     exit 1
   fi
 
-  url=$(jq -r '.data[0].path // empty' <<<"$json")
+  url=$(jq -r --argjson r "$RANDOM" \
+    '.data | if length > 0 then .[$r % length].path else empty end' <<<"$json")
 
   if [[ -z $url ]]; then
     notify-send "Wallpaper" "Nothing found for \"$query\""
