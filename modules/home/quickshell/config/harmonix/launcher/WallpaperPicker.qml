@@ -8,6 +8,10 @@ import "../services"
 // type here, so the grid holds the keyboard and hjkl moves through it the way
 // it moves through a bar panel: h/l by one, j/k by a row. Search is still
 // there, behind `/`, and gives the keys back on Enter or Escape.
+//
+// A fetched wallpaper goes up straight away but isn't one of the grid's until
+// it is kept: `s` swaps the search field for a name field, and Enter there
+// saves it into the directory under that name.
 LauncherPane {
   id: root
 
@@ -22,14 +26,18 @@ LauncherPane {
   property int selection: 0
   // While true the search field has the keyboard and hjkl are just letters.
   property bool searching: false
+  // The same, for the field the fetched wallpaper is named in.
+  property bool naming: false
 
   mode: LauncherState.modeWallpapers
   status: Wallpapers.fetching ? "Fetching wallpaper…"
+    : Wallpapers.saving ? "Saving wallpaper…"
     : Wallpapers.applying ? "Applying wallpaper…"
     : Wallpapers.switchingMode ? `Switching to ${Wallpapers.light ? "dark" : "light"} mode…`
     : `${root.results.length} wallpaper${root.results.length === 1 ? "" : "s"}  ·  ${Wallpapers.mode}`
-  hint: root.searching ? "enter done  ·  esc back to grid"
-    : "hjkl move  ·  enter apply  ·  f fetch  ·  m light/dark  ·  esc close"
+  hint: root.naming ? "enter save  ·  esc cancel"
+    : root.searching ? "enter done  ·  esc back to grid"
+    : `hjkl move  ·  enter apply  ·  f fetch${Wallpapers.temporary !== "" ? "  ·  s save" : ""}  ·  m light/dark  ·  esc close`
 
   onResultsChanged: root.selection = 0
 
@@ -38,6 +46,7 @@ LauncherPane {
       search.text = "";
       root.selection = 0;
       root.searching = false;
+      root.naming = false;
       Wallpapers.refresh();
       grid.forceActiveFocus();
     }
@@ -68,6 +77,19 @@ LauncherPane {
     grid.forceActiveFocus();
   }
 
+  function startNaming() {
+    if (Wallpapers.temporary === "" || Wallpapers.fetching || Wallpapers.saving)
+      return;
+    nameField.text = "";
+    root.naming = true;
+    nameField.forceActiveFocus();
+  }
+
+  function endNaming() {
+    root.naming = false;
+    grid.forceActiveFocus();
+  }
+
   headerContent: RowLayout {
     Layout.fillWidth: true
     spacing: 12
@@ -82,6 +104,7 @@ LauncherPane {
       id: search
 
       Layout.fillWidth: true
+      visible: !root.naming
       color: Colors.fg
       font.family: Theme.font
       font.pixelSize: 18
@@ -116,6 +139,46 @@ LauncherPane {
       }
     }
 
+    // Takes the search field's place while the fetched wallpaper is being
+    // named. Escape drops the name and leaves the wallpaper unsaved.
+    TextInput {
+      id: nameField
+
+      Layout.fillWidth: true
+      visible: root.naming
+      color: Colors.fg
+      font.family: Theme.font
+      font.pixelSize: 18
+      selectByMouse: true
+      selectionColor: Colors.accent
+      selectedTextColor: Colors.accentFg
+
+      Keys.onPressed: event => {
+        switch (event.key) {
+        case Qt.Key_Return:
+        case Qt.Key_Enter:
+          if (nameField.text.trim() !== "")
+            Wallpapers.save(nameField.text.trim());
+          root.endNaming();
+          break;
+        case Qt.Key_Escape:
+          root.endNaming();
+          break;
+        default:
+          return;
+        }
+        event.accepted = true;
+      }
+
+      StyledText {
+        anchors.verticalCenter: parent.verticalCenter
+        visible: nameField.text === ""
+        text: "Name this wallpaper…"
+        color: Colors.fgDim
+        font.pixelSize: 18
+      }
+    }
+
     // Pulls a fresh wallpaper off Wallhaven and applies it, so the grid isn't
     // limited to what's already on disk. Also on `f`.
     IconButton {
@@ -133,6 +196,16 @@ LauncherPane {
         duration: 1200
         loops: Animation.Infinite
       }
+    }
+
+    // Keeps the last fetched wallpaper, only there while one is unsaved.
+    // Also on `s`.
+    IconButton {
+      visible: Wallpapers.temporary !== ""
+      icon: Icons.save
+      active: root.naming || Wallpapers.saving
+      tooltipText: Wallpapers.saving ? "Saving…" : "Save the fetched wallpaper"
+      onClicked: root.startNaming()
     }
 
     // Re-themes the whole session from the wallpaper that is already up,
@@ -153,7 +226,7 @@ LauncherPane {
     id: grid
 
     anchors.fill: parent
-    focus: !root.searching
+    focus: !root.searching && !root.naming
 
     Keys.onPressed: event => {
       switch (event.key) {
@@ -186,6 +259,9 @@ LauncherPane {
         break;
       case Qt.Key_F:
         Wallpapers.fetch();
+        break;
+      case Qt.Key_S:
+        root.startNaming();
         break;
       case Qt.Key_M:
         Wallpapers.toggleMode();

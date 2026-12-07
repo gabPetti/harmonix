@@ -18,7 +18,10 @@
 #   wallpaper current      Print what the symlink currently resolves to
 #   wallpaper set PATH     Repoint the symlink at PATH and re-theme the session
 #   wallpaper fetch [Q]    Download a wallpaper matching Q (default: a random
-#                          one of the themes below) and apply it
+#                          one of the themes below) over the temporary one and
+#                          apply it
+#   wallpaper temporary    Print the temporary (fetched, unsaved) wallpaper, if any
+#   wallpaper save NAME    Keep the temporary wallpaper in the directory as NAME
 #   wallpaper mode         Print the colour mode ("light" or "dark")
 #   wallpaper mode M       Set the colour mode to light|dark|toggle and
 #                          re-theme the session from the current wallpaper
@@ -28,6 +31,11 @@ set -euo pipefail
 # HARMONIX_WALLPAPERS is set by the quickshell systemd unit from vars.repoPath.
 DIR="${HARMONIX_WALLPAPERS:-$HOME/harmonix/wallpapers}"
 LINK="$DIR/wallpaper"
+
+# Where `fetch` downloads to, plus the image's own extension (matugen works
+# the format out from it). One slot, overwritten by every fetch, so trying
+# wallpapers out doesn't pile them up in $DIR; `save` is what keeps one.
+TEMP_NAME="temporary-wallpaper"
 
 # mpvpaper's own PID, so a later apply (static or animated) can stop the
 # previous one before starting the next. Outside $DIR for the same reason as
@@ -68,8 +76,9 @@ THEMES=(
 )
 
 list() {
-  # The extension filter also keeps the extensionless symlink out of the list.
-  find -L "$DIR" -type f \
+  # The extension filter also keeps the extensionless symlink out of the list,
+  # and the temporary wallpaper is left out because it isn't kept yet.
+  find -L "$DIR" -type f ! -name "$TEMP_NAME.*" \
     \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \
     -o -iname '*.gif' -o -iname '*.mp4' -o -iname '*.webm' -o -iname '*.mkv' -o -iname '*.mov' \) |
     sort
@@ -131,6 +140,16 @@ theme_source() {
   fi
 
   printf '%s\n' "$frame"
+}
+
+temporary() {
+  local file
+  for file in "$DIR/$TEMP_NAME".*; do
+    if [[ -f $file && $file != *.part ]]; then
+      printf '%s\n' "$file"
+      return 0
+    fi
+  done
 }
 
 current() {
@@ -248,7 +267,7 @@ apply() {
 # at random.
 fetch() {
   local query=${1:-${THEMES[RANDOM % ${#THEMES[@]}]}}
-  local json url dest
+  local json url dest old
 
   if ! json=$(curl -fsSL --get "https://wallhaven.cc/api/v1/search" \
     --data-urlencode "q=$query" \
@@ -270,11 +289,12 @@ fetch() {
     exit 1
   fi
 
-  # Downloaded beside the rest so the picker lists it like any other, under
-  # Wallhaven's own filename (already "wallhaven-<id>.<ext>", which doubles
-  # as the credit) and written through a .part file so a half-finished
-  # download can never be picked up as a wallpaper.
-  dest="$DIR/$(basename "$url")"
+  # Downloaded into the temporary slot rather than under its own name, so it
+  # stays out of the picker until it is saved. Written through a .part file so
+  # a half-finished download never replaces the one already up, and the old
+  # temporary is only cleared once the new one has arrived -- it may have a
+  # different extension, so it isn't simply overwritten by the mv.
+  dest="$DIR/$TEMP_NAME.${url##*.}"
 
   if ! curl -fsSL -o "$dest.part" "$url"; then
     rm -f "$dest.part"
@@ -282,6 +302,8 @@ fetch() {
     exit 1
   fi
 
+  old=$(temporary)
+  [[ -n $old ]] && rm -f "$old"
   mv "$dest.part" "$dest"
 
   # stdout is the path and nothing else -- that is what the caller reads
@@ -291,16 +313,58 @@ fetch() {
   printf '%s\n' "$dest"
 }
 
+# Moves the temporary wallpaper into the directory under NAME. The name is
+# lowercased and its spaces become hyphens, the way the rest of the directory
+# is named and the way Wallpapers.name() reads a filename back for display.
+save() {
+  local name=$1 tmp slug dest
+  tmp=$(temporary)
+
+  if [[ -z $tmp ]]; then
+    notify-send "Wallpaper" "No fetched wallpaper to save"
+    exit 1
+  fi
+
+  slug=$(sed -E 's#[[:space:]/]+#-#g; s/^[-.]+//; s/-+$//' <<<"${name,,}")
+
+  if [[ -z $slug ]]; then
+    notify-send "Wallpaper" "A wallpaper needs a name"
+    exit 1
+  fi
+
+  dest="$DIR/$slug.${tmp##*.}"
+
+  if [[ -e $dest ]]; then
+    notify-send "Wallpaper" "There is already a wallpaper called \"$slug\""
+    exit 1
+  fi
+
+  # Same image, new path: if it is the one up, only the link needs to follow
+  # it -- nothing to re-render, and hyprpaper already has the pixels.
+  local shown=false
+  [[ $LINK -ef $tmp ]] && shown=true
+
+  mv "$tmp" "$dest"
+
+  if $shown; then
+    ln -sf "$dest" "$LINK"
+  fi
+
+  printf '%s\n' "$dest"
+}
+
 case ${1:-} in
 list) list ;;
 current) current ;;
 set) apply "${2:?usage: wallpaper set PATH}" ;;
 fetch) fetch "${2:-}" ;;
+temporary) temporary ;;
+save) save "${2:?usage: wallpaper save NAME}" ;;
 mode)
   if [[ -n ${2:-} ]]; then mode_set "$2"; else mode_get; fi
   ;;
 *)
-  printf 'usage: %s <list|current|set PATH|fetch [QUERY]|mode [light|dark|toggle]>\n' "${0##*/}" >&2
+  printf 'usage: %s <list|current|set PATH|fetch [QUERY]|temporary|save NAME|mode [light|dark|toggle]>\n' "${0##*/}" >&2
   exit 1
   ;;
 esac

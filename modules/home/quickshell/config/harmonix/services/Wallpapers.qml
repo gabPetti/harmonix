@@ -17,12 +17,16 @@ QtObject {
 
   property var files: []
   property string current: ""
+  // The last fetched wallpaper, kept outside `files` until it is saved under
+  // a name; "" when there is none.
+  property string temporary: ""
   // "light" or "dark": which half of the matugen palette every template is
   // rendered from. The script owns the stored value; this mirrors it.
   property string mode: "dark"
   readonly property bool light: root.mode === "light"
   property bool applying: false
   property bool fetching: false
+  property bool saving: false
   property bool switchingMode: false
 
   readonly property Process lister: Process {
@@ -38,6 +42,14 @@ QtObject {
     running: true
     stdout: StdioCollector {
       onStreamFinished: root.current = text.trim()
+    }
+  }
+
+  readonly property Process temporaryQuery: Process {
+    command: [root.script, "temporary"]
+    running: true
+    stdout: StdioCollector {
+      onStreamFinished: root.temporary = text.trim()
     }
   }
 
@@ -119,6 +131,31 @@ QtObject {
     }
   }
 
+  // Moves the temporary wallpaper into the directory under a name. The
+  // script turns the name into a filename and refuses one already taken.
+  // `current` is read back by the refresh rather than taken from stdout: the
+  // saved wallpaper isn't necessarily the one up.
+  readonly property Process saver: Process {
+    stderr: StdioCollector {
+      onStreamFinished: {
+        if (text.trim() !== "") console.warn("wallpaper save:", text.trim());
+      }
+    }
+
+    onExited: exitCode => {
+      root.saving = false;
+      if (exitCode !== 0) console.warn("wallpaper: save failed with exit code", exitCode);
+      root.refresh();
+    }
+  }
+
+  function save(name) {
+    if (root.saving || root.fetching || root.temporary === "") return;
+    root.saving = true;
+    root.saver.command = [root.script, "save", name];
+    root.saver.running = true;
+  }
+
   function fetch() {
     if (root.fetching) return;
     root.fetching = true;
@@ -128,6 +165,7 @@ QtObject {
   function refresh() {
     root.lister.running = true;
     root.currentQuery.running = true;
+    root.temporaryQuery.running = true;
     root.modeQuery.running = true;
   }
 
