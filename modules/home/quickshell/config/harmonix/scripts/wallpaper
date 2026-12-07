@@ -53,6 +53,11 @@ FRAME_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/harmonix/wallpaper-frames"
 # decides the contents of are gitignored for the same reason.
 MODE_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/harmonix/color-mode"
 
+# Wallhaven IDs of the last HISTORY_SIZE fetches, newest last, so `fetch`
+# can skip what it has already shown instead of relying on the draw alone.
+HISTORY_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/harmonix/wallpaper-history"
+HISTORY_SIZE=200
+
 # What `fetch` looks for when it isn't given a query. One is drawn at random
 # per call: a single query returns the same handful of images however the API
 # is sorted, so a spread of unrelated subjects is what keeps the results
@@ -262,32 +267,64 @@ apply() {
 #
 # Quality comes from sorting=toplist over the past year -- what Wallhaven's
 # users actually favourited, rather than sorting=random's unvetted uploads --
-# plus a 1440p floor. Toplist order is fixed, so the variety that random
-# sorting used to give comes instead from drawing one of the page's results
-# at random.
-fetch() {
-  local query=${1:-${THEMES[RANDOM % ${#THEMES[@]}]}}
-  local json url dest old
-
-  if ! json=$(curl -fsSL --get "https://wallhaven.cc/api/v1/search" \
-    --data-urlencode "q=$query" \
+# plus a 1080p floor. Toplist order is fixed, so the variety that random
+# sorting used to give comes instead from a random draw -- over every page
+# of results, not just the first: one page is only 24 images, and drawing
+# from the same 24 per theme repeated within a handful of fetches.
+search() {
+  curl -fsSL --get "https://wallhaven.cc/api/v1/search" \
+    --data-urlencode "q=$1" \
+    --data-urlencode "page=$2" \
     --data-urlencode "categories=100" \
     --data-urlencode "purity=100" \
     --data-urlencode "sorting=toplist" \
     --data-urlencode "topRange=1y" \
     --data-urlencode "atleast=1920x1080" \
-    --data-urlencode "ratios=16x9"); then
+    --data-urlencode "ratios=16x9"
+}
+
+fetch() {
+  local query=${1:-${THEMES[RANDOM % ${#THEMES[@]}]}}
+  local json pages page pick id url dest old
+
+  # Page 1 doubles as the page count, so a query only ever costs a second
+  # request when the draw lands past it.
+  if ! json=$(search "$query" 1); then
     notify-send "Wallpaper" "Could not reach Wallhaven"
     exit 1
   fi
 
-  url=$(jq -r --argjson r "$RANDOM" \
-    '.data | if length > 0 then .[$r % length].path else empty end' <<<"$json")
+  pages=$(jq -r '.meta.last_page // 1' <<<"$json")
+  page=$((RANDOM % pages + 1))
 
-  if [[ -z $url ]]; then
+  if ((page > 1)) && ! json=$(search "$query" "$page"); then
+    notify-send "Wallpaper" "Could not reach Wallhaven"
+    exit 1
+  fi
+
+  mkdir -p "${HISTORY_FILE%/*}"
+  touch "$HISTORY_FILE"
+
+  # Recently shown images are left out of the draw; only if the whole page
+  # has been seen does it fall back to drawing from all of it, so a narrow
+  # query still returns something.
+  pick=$(jq -r --argjson r "$RANDOM" --rawfile seen "$HISTORY_FILE" '
+    ($seen | split("\n")) as $seen
+    | [.data[] | select(.id as $id | $seen | index($id) | not)] as $fresh
+    | (if ($fresh | length) > 0 then $fresh else .data end)
+    | if length > 0 then .[$r % length] | "\(.id)\t\(.path)" else empty end
+  ' <<<"$json")
+
+  if [[ -z $pick ]]; then
     notify-send "Wallpaper" "Nothing found for \"$query\""
     exit 1
   fi
+
+  IFS=$'\t' read -r id url <<<"$pick"
+
+  printf '%s\n' "$id" >>"$HISTORY_FILE"
+  tail -n "$HISTORY_SIZE" "$HISTORY_FILE" >"$HISTORY_FILE.tmp"
+  mv "$HISTORY_FILE.tmp" "$HISTORY_FILE"
 
   # Downloaded into the temporary slot rather than under its own name, so it
   # stays out of the picker until it is saved. Written through a .part file so
