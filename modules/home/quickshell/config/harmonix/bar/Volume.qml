@@ -11,6 +11,7 @@ BarPill {
 
   active: popup.visible
   fill: Audio.muted ? 0 : Audio.volume
+  track: true
 
   onClicked: popup.toggle()
   onRightClicked: Audio.toggleMute()

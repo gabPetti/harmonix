@@ -9,6 +9,7 @@ BarPill {
   visible: Backlight.available
   active: popup.visible
   fill: Backlight.percent / 100
+  track: true
   tooltipText: NightLight.active ? `${Backlight.percent}%  ·  night light on`
     : NightLight.scheduled ? `${Backlight.percent}%  ·  night light ${NightLight.windowLabel}`
     : `${Backlight.percent}%`

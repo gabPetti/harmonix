@@ -18,6 +18,13 @@ Rectangle {
   property int padding: Theme.pillPadding
   // 0..1 draws a level rule under the content; negative disables it.
   property real fill: -1
+  // Lays the rule over a full-width track, so a level reads as a share of
+  // the whole rather than as a bare length. For pills that print a
+  // percentage (volume, brightness, charge). The track is the palette's
+  // nearest step above the background -- there to be found, not to compete
+  // with the level -- and the level over it is opaque, since a translucent
+  // one would take on the track's colour.
+  property bool track: false
 
   readonly property bool hovered: hover.hovered
 
@@ -47,6 +54,20 @@ Rectangle {
   // as one. Inset to the content's own width so it tracks the text instead
   // of the pill's hover area.
   Rectangle {
+    visible: root.track && root.fill >= 0
+    anchors {
+      left: parent.left
+      leftMargin: root.padding
+      bottom: parent.bottom
+      bottomMargin: -(Theme.levelGap + Theme.levelHeight)
+    }
+    width: parent.width - root.padding * 2
+    height: Theme.levelHeight
+    radius: height / 2
+    color: Colors.bg2
+  }
+
+  Rectangle {
     visible: root.fill >= 0
     anchors {
       left: parent.left
@@ -68,8 +89,8 @@ Rectangle {
     width: Math.round((parent.width - root.padding * 2) * Math.max(0, Math.min(1, root.fill)))
     height: Theme.levelHeight
     radius: height / 2
-    color: Colors.accent
-    opacity: 0.7
+    color: root.track ? Colors.secondary : Colors.accent
+    opacity: root.track ? 1 : 0.7
 
     Behavior on width {
       NumberAnimation {

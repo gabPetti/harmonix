@@ -15,6 +15,7 @@ BarPill {
   visible: Power.hasBattery
   active: popup.visible
   fill: Power.percent / 100
+  track: true
 
   onClicked: popup.toggle()
   onRightClicked: Power.cycleProfile()
