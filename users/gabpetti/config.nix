@@ -21,6 +21,7 @@ in
       unzip
       psmisc
       discord-ptb
+      heroic
       gh
       nodejs
       # Libraries must be baked into the interpreter: listed as separate
