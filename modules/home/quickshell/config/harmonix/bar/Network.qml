@@ -89,8 +89,15 @@ BarPill {
   function submitPsk() {
     if (!root.pskTarget) return;
     root.pskTarget.connectWithPsk(pskField.text);
+    root.closePsk();
+  }
+
+  // The field had the keyboard, and hiding it leaves the keyboard with
+  // nothing; the walk has to be handed it back.
+  function closePsk() {
     root.pskTarget = null;
     pskField.text = "";
+    popup.refocus();
   }
 
   // Only scan while the Wi-Fi face is showing; a background scan costs
@@ -137,34 +144,15 @@ BarPill {
       }
     }
 
-    RowLayout {
-      Layout.fillWidth: true
-      spacing: Theme.pillSpacing
-
-      Chip {
-        label: "Wi-Fi"
-        active: popup.tab === "wifi"
-        onClicked: popup.tab = "wifi"
-      }
-
-      Chip {
-        label: "VPN"
-        active: popup.tab === "vpn"
-        onClicked: popup.tab = "vpn"
-      }
-
-      Item {
-        Layout.fillWidth: true
-      }
-
-      // The one piece of the other face worth seeing from this one: that a
-      // tunnel is up changes what every row above it means.
-      StyledText {
-        visible: Vpn.connected && popup.tab === "wifi"
-        text: `${Icons.vpn} on`
-        color: Colors.accent
-        font.pixelSize: Theme.fontSizeSmall
-      }
+    // Which face is showing, at the top of the walk: h and l switch it, as
+    // Tab does from anywhere in the panel. The one piece of the VPN face
+    // worth seeing from the Wi-Fi one rides along beside the title: that a
+    // tunnel is up changes what every row below it means.
+    SelectorRow {
+      title: popup.tab === "wifi" ? "Wi-Fi" : "VPN"
+      detail: Vpn.connected && popup.tab === "wifi" ? `${Icons.vpn} on` : ""
+      onLeftClicked: popup.cycleTab(-1)
+      onRightClicked: popup.cycleTab(1)
     }
 
     ColumnLayout {
@@ -174,13 +162,13 @@ BarPill {
       Layout.fillWidth: true
       spacing: Theme.popupGap
 
-      SectionToggle {
-        text: "Wi-Fi"
+      TogglerRow {
+        title: "Wi-Fi"
         checked: root.wifiOn
         onToggled: Net.Networking.wifiEnabled = !root.wifiOn
       }
 
-      ListRow {
+      GeneralRow {
         visible: root.wiredDevice !== null
         icon: Icons.wired
         iconColor: root.wiredUp ? Colors.accent : Colors.fgDim
@@ -203,7 +191,7 @@ BarPill {
       Repeater {
         model: root.wifiOn ? root.networks : []
 
-        delegate: ListRow {
+        delegate: GeneralRow {
           required property var modelData
 
           active: modelData.connected
@@ -260,7 +248,7 @@ BarPill {
 
             Keys.onReturnPressed: root.submitPsk()
             Keys.onEnterPressed: root.submitPsk()
-            Keys.onEscapePressed: root.pskTarget = null
+            Keys.onEscapePressed: root.closePsk()
 
             StyledText {
               anchors.verticalCenter: parent.verticalCenter
@@ -300,7 +288,7 @@ BarPill {
       Repeater {
         model: Vpn.connections
 
-        delegate: ListRow {
+        delegate: GeneralRow {
           required property var modelData
 
           active: modelData.active
@@ -328,7 +316,7 @@ BarPill {
 
     StyledText {
       Layout.fillWidth: true
-      text: "tab switch  ·  hjkl walk  ·  q close"
+      text: "j/k walk  ·  h/l or tab switch  ·  q close"
       color: Colors.fgDim
       font.pixelSize: Theme.fontSizeSmall
     }

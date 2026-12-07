@@ -41,15 +41,17 @@ BarPill {
       text: "Brightness"
     }
 
+    // No button to press: there is nothing to mute about a backlight, and
+    // switching it off outright is not something a panel should do by Enter.
     SliderRow {
+      button: false
       icon: Icons.brightness(Backlight.percent)
-      value: Backlight.percent / 100
-      label: `${Backlight.percent}%`
-      onMoved: target => Backlight.set(target * 100)
+      value: Backlight.percent
+      onMoved: target => Backlight.set(target)
     }
 
-    SectionToggle {
-      text: "Night light"
+    TogglerRow {
+      title: "Night light"
       checked: NightLight.active
       onToggled: NightLight.toggle()
     }
@@ -58,8 +60,8 @@ BarPill {
     // why it sits under it rather than in a panel of its own. Its own rows
     // only appear once it is on: two steppers reading 21:00 - 07:00 beside a
     // switch that is off say nothing about what the screen is doing.
-    SectionToggle {
-      text: "Schedule"
+    TogglerRow {
+      title: "Schedule"
       checked: NightLight.scheduled
       onToggled: NightLight.setScheduled(!NightLight.scheduled)
     }
@@ -71,9 +73,9 @@ BarPill {
       title: "On at"
       unit: ":00"
       value: NightLight.startHour
+      defaultValue: NightLight.defaultStartHour
       maximum: 23
       onMoved: target => NightLight.setHour("start", target)
-      onEditingFinished: popup.refocus()
     }
 
     StepperRow {
@@ -83,9 +85,9 @@ BarPill {
       title: "Off at"
       unit: ":00"
       value: NightLight.endHour
+      defaultValue: NightLight.defaultEndHour
       maximum: 23
       onMoved: target => NightLight.setHour("end", target)
-      onEditingFinished: popup.refocus()
     }
   }
 }

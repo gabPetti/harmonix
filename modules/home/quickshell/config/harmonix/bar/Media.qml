@@ -38,12 +38,12 @@ Item {
   implicitWidth: 0
   implicitHeight: 0
 
-  // What h and l do anywhere in the panel: step tracks. Bound through the
-  // popup's fallbackAdjust, so the seek slider keeps h and l for scrubbing
-  // when the selection is on it.
-  function skip(direction) {
-    if (direction > 0) root.player?.next();
-    else root.player?.previous();
+  function seekTo(seconds) {
+    if (!root.player?.canSeek) return;
+    root.player.position = seconds;
+    // Shown at once rather than on the next sample: h and l would otherwise
+    // step a knob that stays put for up to a second.
+    root.position = seconds;
   }
 
   function formatTime(seconds) {
@@ -70,7 +70,6 @@ Item {
     // No pill to hang off, so it drops from the middle of the bar -- which is
     // also where the clock is, the one part of the bar it now reads under.
     centered: true
-    fallbackAdjust: direction => root.skip(direction)
 
     RowLayout {
       Layout.fillWidth: true
@@ -134,86 +133,44 @@ Item {
       }
     }
 
-    RowLayout {
-      Layout.fillWidth: true
+    // Scrubbing, in seconds: h and l jump by the same step as the relative
+    // seek below. No button -- play and pause are the transport's.
+    SliderRow {
       visible: root.player?.lengthSupported ?? false
-      spacing: Theme.popupGap
-
-      StyledText {
-        text: root.formatTime(root.position)
-        color: Colors.fgDim
-        font.pixelSize: Theme.fontSizeSmall
-      }
-
-      ValueSlider {
-        enabled: root.player?.canSeek ?? false
-        value: (root.player?.length ?? 0) > 0 ? root.position / root.player.length : 0
-        onMoved: target => {
-          if (root.player?.canSeek) root.player.position = target * root.player.length;
-        }
-      }
-
-      StyledText {
-        text: root.formatTime(root.player?.length ?? 0)
-        color: Colors.fgDim
-        font.pixelSize: Theme.fontSizeSmall
-      }
+      enabled: root.player?.canSeek ?? false
+      button: false
+      to: root.player?.length ?? 0
+      step: Theme.mediaSeekStep
+      value: root.position
+      label: `${root.formatTime(root.position)} / ${root.formatTime(root.player?.length ?? 0)}`
+      onMoved: target => root.seekTo(target)
     }
 
-    RowLayout {
-      Layout.fillWidth: true
-      spacing: Theme.popupGap
+    PlayerRow {
+      leftIcon: Icons.previous
+      leftEnabled: root.player?.canGoPrevious ?? false
+      middleIcon: root.player?.isPlaying ? Icons.pause : Icons.play
+      middleActive: root.player?.isPlaying ?? false
+      middleEnabled: root.player?.canTogglePlaying ?? false
+      rightIcon: Icons.next
+      rightEnabled: root.player?.canGoNext ?? false
+      onLeftClicked: root.player?.previous()
+      onMiddleClicked: root.player?.togglePlaying()
+      onRightClicked: root.player?.next()
+    }
 
-      Item {
-        Layout.fillWidth: true
-      }
-
-      // Firefox and other players that publish no mpris:length leave the
-      // scrub bar above with nothing to lay itself over, but MPRIS `Seek`
-      // takes a relative offset and works without a known length -- so
-      // these stand in as the only way to move within such a track.
-      IconButton {
-        visible: (root.player?.canSeek ?? false) && !(root.player?.lengthSupported ?? false)
-        icon: Icons.seekBackSymbol
-        symbol: true
-        tooltipText: "Back 10s"
-        onClicked: root.player?.seek(-Theme.mediaSeekStep)
-      }
-
-      IconButton {
-        icon: Icons.previous
-        enabled: root.player?.canGoPrevious ?? false
-        opacity: enabled ? 1 : 0.4
-        onClicked: root.player?.previous()
-      }
-
-      IconButton {
-        icon: root.player?.isPlaying ? Icons.pause : Icons.play
-        size: 40
-        iconSize: Theme.iconSizeLarge
-        active: root.player?.isPlaying ?? false
-        enabled: root.player?.canTogglePlaying ?? false
-        onClicked: root.player?.togglePlaying()
-      }
-
-      IconButton {
-        icon: Icons.next
-        enabled: root.player?.canGoNext ?? false
-        opacity: enabled ? 1 : 0.4
-        onClicked: root.player?.next()
-      }
-
-      IconButton {
-        visible: (root.player?.canSeek ?? false) && !(root.player?.lengthSupported ?? false)
-        icon: Icons.seekForwardSymbol
-        symbol: true
-        tooltipText: "Forward 10s"
-        onClicked: root.player?.seek(Theme.mediaSeekStep)
-      }
-
-      Item {
-        Layout.fillWidth: true
-      }
+    // Firefox and other players that publish no mpris:length leave the
+    // scrub bar above with nothing to lay itself over, but MPRIS `Seek`
+    // takes a relative offset and works without a known length -- so this
+    // stands in as the only way to move within such a track.
+    SelectorRow {
+      visible: (root.player?.canSeek ?? false) && !(root.player?.lengthSupported ?? false)
+      symbol: true
+      leftIcon: Icons.seekBackSymbol
+      rightIcon: Icons.seekForwardSymbol
+      title: `Seek ${Theme.mediaSeekStep}s`
+      onLeftClicked: root.player?.seek(-Theme.mediaSeekStep)
+      onRightClicked: root.player?.seek(Theme.mediaSeekStep)
     }
 
     SectionLabel {
@@ -224,7 +181,7 @@ Item {
     Repeater {
       model: root.players.length > 1 ? root.players : []
 
-      delegate: ListRow {
+      delegate: GeneralRow {
         required property var modelData
 
         active: modelData === root.player

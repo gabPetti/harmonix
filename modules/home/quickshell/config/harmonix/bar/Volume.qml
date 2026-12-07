@@ -40,13 +40,11 @@ BarPill {
     }
 
     SliderRow {
-      toggleable: true
       icon: Icons.volume(root.percent, Audio.muted)
       muted: Audio.muted
-      value: Audio.volume
-      label: `${root.percent}%`
-      onToggled: Audio.toggleMute()
-      onMoved: target => Audio.setVolume(target)
+      value: root.percent
+      onActivated: Audio.toggleMute()
+      onMoved: target => Audio.setVolume(target / 100)
     }
 
     SectionLabel {
@@ -56,13 +54,11 @@ BarPill {
 
     SliderRow {
       visible: Audio.source !== null
-      toggleable: true
       icon: Audio.micMuted ? Icons.micMuted : Icons.mic
       muted: Audio.micMuted
-      value: Audio.micVolume
-      label: `${root.micPercent}%`
-      onToggled: Audio.toggleMicMute()
-      onMoved: target => Audio.setMicVolume(target)
+      value: root.micPercent
+      onActivated: Audio.toggleMicMute()
+      onMoved: target => Audio.setMicVolume(target / 100)
     }
 
     SectionLabel {
@@ -73,7 +69,7 @@ BarPill {
     Repeater {
       model: Audio.sinks.length > 1 ? Audio.sinks : []
 
-      delegate: ListRow {
+      delegate: GeneralRow {
         required property var modelData
 
         active: modelData === Audio.sink

@@ -128,17 +128,31 @@ QtObject {
   readonly property int popupPadding: 17
   readonly property int popupGap: 10
 
-  // How far a panel drops to come out flush with the bar. A pill is inset by
-  // barPadding + pillInset at the top and the body centres it, so the same
-  // figure is what is left underneath.
-  // Zero at an integer scale: a panel placed on the body's edge lands on it.
-  // Lapping onto the bar covers the hairline fractional scaling rounds into
-  // the join, at the cost of a strip where both fills blend and read dark.
-  // The in-place number editor's two sizes (components/StepperRow.qml). The
-  // field is wide enough for three digits, so a value doesn't shift the
-  // buttons either side of it as it grows.
+  // The panel rows every keyboard stop is built from (components/NavRow.qml).
+  // A row is at least rowHeight -- rowHeightTall with a second line -- and
+  // grows to hold a taller control with rowInset clear above and below it.
+  readonly property int rowHeight: 38
+  readonly property int rowHeightTall: 46
+  readonly property int rowInset: 4
+  readonly property int rowPadding: 10
+  readonly property int rowRadius: 12
+  // The selection outline. Thick enough to find at a glance over the soft
+  // fill a selected row also gets.
+  readonly property int rowOutline: 2
+  // A button inside a row (a slider's mute, a selector's arrows), and the
+  // readout at a slider's end -- wide enough for "100%" without the slider
+  // changing length as the number does.
+  readonly property int rowButton: 30
+  readonly property int rowReadout: 44
+  // A PlayerRow's transport: the middle button is the one Enter presses, and
+  // is drawn larger so it reads as the default.
+  readonly property int playerButton: 42
+  readonly property int playerSideButton: 32
+  // A StepperRow's buttons and the chip between them. The chip is wide
+  // enough for three digits and a unit, so the buttons either side of it
+  // hold still as the value grows.
   readonly property int stepperButton: 28
-  readonly property int stepperField: 54
+  readonly property int stepperField: 64
 
   // The translation panel's input box (bar/Translator.qml). Three lines or
   // so at rest -- enough that a pasted paragraph doesn't start out scrolling
@@ -164,6 +178,12 @@ QtObject {
   readonly property int pomodoroReadout: 38
   readonly property int pomodoroTrack: 4
 
+  // How far a panel drops to come out flush with the bar. A pill is inset by
+  // barPadding + pillInset at the top and the body centres it, so the same
+  // figure is what is left underneath.
+  // Zero at an integer scale: a panel placed on the body's edge lands on it.
+  // Lapping onto the bar covers the hairline fractional scaling rounds into
+  // the join, at the cost of a strip where both fills blend and read dark.
   readonly property int popupOverlap: 0
   readonly property int popupAttach: barPadding + pillInset - popupOverlap
   readonly property int popupWidth: 360

@@ -96,7 +96,7 @@ BarPill {
         ? [PowerProfile.PowerSaver, PowerProfile.Balanced, PowerProfile.Performance]
         : [PowerProfile.PowerSaver, PowerProfile.Balanced]
 
-      delegate: ListRow {
+      delegate: GeneralRow {
         required property var modelData
 
         active: PowerProfiles.profile === modelData

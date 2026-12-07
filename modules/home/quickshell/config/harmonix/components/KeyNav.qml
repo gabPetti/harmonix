@@ -1,24 +1,18 @@
 import QtQuick
 
-// hjkl over whatever interactive pieces a container holds: j and k walk them
-// in reading order, h and l drive whatever the selection can adjust (a volume
-// or brightness slider), Enter acts on it, q and Escape leave.
+// The keyboard over a panel's rows: j and k walk them top to bottom -- the
+// only way from one to the next, there is no sideways -- and h, l and Enter
+// go to whichever is selected, to mean what that kind of row says they mean
+// (components/NavRow.qml lists the six). q and Escape leave.
 //
-// A panel whose h and l mean something on their own -- the media panel, where
-// they step tracks -- sets `fallbackAdjust`, which takes the keypress
-// whenever the selected item has nothing of its own to vary.
-//
-// A piece joins the walk by declaring `navigable` and a `selected` flag, and
-// answering `activate()` or `adjust(direction)` -- see components/ListRow.qml.
-// Nothing here knows what any of them are.
+// A row joins the walk by declaring `navigable` and a `selected` flag, and
+// answering `activate()` and/or `adjust(direction)`. Nothing here knows what
+// any of them are.
 Item {
   id: root
 
   property Item container: null
   property Item current: null
-  // function(direction) run when h or l lands on an item that doesn't
-  // implement adjust(). Null leaves those keys inert, as before.
-  property var fallbackAdjust: null
 
   signal dismissed
 
@@ -34,9 +28,8 @@ Item {
       for (const child of item.children) {
         if (!child.visible)
           continue;
-        // A navigable item is a leaf: a slider row owns its own button and
-        // slider, and stopping on each of them separately would make h and l
-        // mean one thing on the row and another one item later.
+        // A navigable item is a leaf: a row owns its buttons, and stopping on
+        // each of them separately would make the walk go sideways.
         if (child.navigable === true)
           found.push(child);
         else
@@ -47,14 +40,9 @@ Item {
     if (root.container)
       walk(root.container);
 
-    found.sort((a, b) => {
-      const pa = a.mapToItem(root.container, 0, 0);
-      const pb = b.mapToItem(root.container, 0, 0);
-      // Down first, then across -- but only a real difference in y counts as
-      // a new row, or two things side by side would sort by a pixel of
-      // mismatched baseline.
-      return Math.abs(pa.y - pb.y) > 2 ? pa.y - pb.y : pa.x - pb.x;
-    });
+    // By where they sit rather than by declaration order: a Repeater's
+    // delegates land after everything declared beside it.
+    found.sort((a, b) => a.mapToItem(root.container, 0, 0).y - b.mapToItem(root.container, 0, 0).y);
 
     return found;
   }
@@ -72,13 +60,10 @@ Item {
     root.select(found.length > 0 ? found[0] : null);
   }
 
-  // h and l: the selected item first -- a slider must keep them -- then the
-  // panel's own meaning for them.
+  // h and l belong to the selected row alone; on one that has no use for
+  // them (a GeneralRow, a TogglerRow) they do nothing.
   function adjust(direction: int): void {
-    if (root.current?.adjust)
-      root.current.adjust(direction);
-    else if (root.fallbackAdjust)
-      root.fallbackAdjust(direction);
+    root.current?.adjust?.(direction);
   }
 
   function move(delta: int): void {

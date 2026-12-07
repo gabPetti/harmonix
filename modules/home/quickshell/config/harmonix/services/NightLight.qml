@@ -16,8 +16,11 @@ QtObject {
   // The schedule. Hours only: the whole point of the window is "after dark",
   // and nobody reaches for a night light at a precision the hour misses.
   property bool scheduled: false
-  property int startHour: 21
-  property int endHour: 7
+  // Also what Enter on the brightness panel's steppers resets them to.
+  readonly property int defaultStartHour: 21
+  readonly property int defaultEndHour: 7
+  property int startHour: root.defaultStartHour
+  property int endHour: root.defaultEndHour
 
   // Whether the clock is inside the window right now. A start past the end
   // is the normal case, not an error -- the window wraps midnight.

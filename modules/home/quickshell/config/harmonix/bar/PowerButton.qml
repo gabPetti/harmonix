@@ -23,7 +23,7 @@ BarPill {
     panelId: "power"
     contentWidth: 228
 
-    ListRow {
+    GeneralRow {
       icon: Icons.lockScreen
       title: "Lock"
       onClicked: {
@@ -32,7 +32,7 @@ BarPill {
       }
     }
 
-    ListRow {
+    GeneralRow {
       icon: Icons.suspend
       title: "Suspend"
       onClicked: {
@@ -41,7 +41,7 @@ BarPill {
       }
     }
 
-    ListRow {
+    GeneralRow {
       icon: Icons.logout
       title: "Log out"
       onClicked: {
@@ -50,7 +50,7 @@ BarPill {
       }
     }
 
-    ListRow {
+    GeneralRow {
       icon: Icons.reboot
       title: "Reboot"
       iconColor: Colors.warning
@@ -60,7 +60,7 @@ BarPill {
       }
     }
 
-    ListRow {
+    GeneralRow {
       icon: Icons.power
       title: "Shut down"
       iconColor: Colors.critical

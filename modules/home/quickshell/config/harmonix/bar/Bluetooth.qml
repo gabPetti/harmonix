@@ -56,8 +56,8 @@ BarPill {
     panelId: "bluetooth"
     contentWidth: 384
 
-    SectionToggle {
-      text: root.adapter?.discovering ? "Bluetooth  ·  scanning" : "Bluetooth"
+    TogglerRow {
+      title: root.adapter?.discovering ? "Bluetooth  ·  scanning" : "Bluetooth"
       checked: root.enabled
       onToggled: {
         if (root.adapter) root.adapter.enabled = !root.enabled;
@@ -75,7 +75,7 @@ BarPill {
     Repeater {
       model: root.enabled ? root.devices : []
 
-      delegate: ListRow {
+      delegate: GeneralRow {
         required property var modelData
 
         active: modelData.connected

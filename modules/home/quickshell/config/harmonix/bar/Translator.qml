@@ -187,7 +187,7 @@ BarPill {
       font.pixelSize: Theme.fontSizeSmall
     }
 
-    ListRow {
+    GeneralRow {
       visible: Translator.ready
       icon: Icons.pasteSymbol
       symbol: true
@@ -202,7 +202,7 @@ BarPill {
 
     // Argos ships no weights: the first run has to fetch the pt->en, en->de
     // and pt->es models before anything here can work.
-    ListRow {
+    GeneralRow {
       visible: !Translator.ready
       icon: Icons.download
       iconColor: Colors.fgDim
@@ -238,7 +238,7 @@ BarPill {
       selectedTextColor: Colors.accentFg
     }
 
-    ListRow {
+    GeneralRow {
       visible: Translator.output !== ""
       icon: Icons.copySymbol
       symbol: true
@@ -251,7 +251,7 @@ BarPill {
       }
     }
 
-    ListRow {
+    GeneralRow {
       visible: Translator.input !== "" || Translator.output !== ""
       icon: Icons.clearSymbol
       symbol: true

@@ -102,6 +102,11 @@ PanelWindow {
     }
   }
 
+  // This monitor's share of what makes an open panel modal -- see the file.
+  PanelScrim {
+    screen: bar.screen
+  }
+
   // The one panel with no pill to drop from: it is opened by its keybind and
   // centres itself under the clock. A child of the window rather than of a
   // row, since it has no width to contribute -- it is here only so the panel

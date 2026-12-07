@@ -21,8 +21,13 @@ QtObject {
   readonly property int minMinutes: 1
   readonly property int maxMinutes: 180
 
-  property int workMinutes: 25
-  property int breakMinutes: 5
+  // What a fresh install starts with, and what Enter on either of the
+  // panel's steppers puts a length back to.
+  readonly property int defaultWorkMinutes: 25
+  readonly property int defaultBreakMinutes: 5
+
+  property int workMinutes: root.defaultWorkMinutes
+  property int breakMinutes: root.defaultBreakMinutes
 
   property string phase: root.phaseWork
   property bool running: false

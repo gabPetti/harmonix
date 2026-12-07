@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import QtQuick.Shapes
-import Quickshell.Hyprland
 import Quickshell.Wayland
 import "../theme"
 import "../services"
@@ -12,7 +11,9 @@ import "../services"
 // derived from the column, so anchoring back to the panel is a binding loop.
 //
 // Visibility lives in the Panels singleton, which is what makes opening one
-// panel close whichever was already open.
+// panel close whichever was already open. While one is, PanelScrim keeps the
+// pointer off everything but the bar and the panel, and is what closes it on
+// a click outside.
 //
 // A layer surface in the bar's namespace rather than an xdg popup of it:
 // Hyprland's layer rules reach a surface but not its popups, so only this way
@@ -26,8 +27,6 @@ PanelWindow {
   // Name a panel answers to over IPC, so a Hyprland keybind can open it
   // (services/Panels.qml, shell.qml). Panels without one are mouse-only.
   property string panelId: ""
-  // See KeyNav: what h and l do when the selected item has nothing to vary.
-  property var fallbackAdjust: null
   // Whether the panel's own hjkl walk takes the keyboard. A panel whose
   // content wants the keys raw -- the launcher, with a field to type into and
   // a grid with its own idea of hjkl -- turns this off and focuses its own
@@ -188,7 +187,6 @@ PanelWindow {
     // Leaves the focus to the content when the panel drives its own keys.
     focus: root.keyNav
     container: column
-    fallbackAdjust: root.fallbackAdjust
     onDismissed: root.close()
 
     // Tab is the panel's, not the walk's: KeyNav moves within one face and
@@ -208,8 +206,8 @@ PanelWindow {
   }
 
   // Handing the keyboard back after an inline editor has had it: KeyNav owns
-  // the panel's focus until a TextInput inside takes it (StepperRow), and
-  // nothing returns it on its own.
+  // the panel's focus until a TextInput inside takes it (the network panel's
+  // password field), and nothing returns it on its own.
   function refocus(): void {
     nav.forceActiveFocus();
   }
@@ -224,16 +222,6 @@ PanelWindow {
 
   function toggle() {
     Panels.toggle(root);
-  }
-
-  HyprlandFocusGrab {
-    active: root.visible
-    windows: [root]
-    // Another pill may already have taken ownership by the time the grab on
-    // this one clears; don't close the panel that replaced us.
-    onCleared: {
-      if (Panels.owner === root) root.close();
-    }
   }
 
   // One closed outline, not a rounded rectangle: the top corners are concave,

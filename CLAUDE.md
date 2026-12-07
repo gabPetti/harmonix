@@ -57,10 +57,27 @@ That maps an `~/.config` directory name to a module directory under `modules/hom
 
 - `theme/` — `Colors` (matugen palette), `Theme` (all sizes/spacing/durations), `Icons` (Nerd Font glyphs). Nothing else hardcodes a size, colour, or codepoint.
 - `services/` — singletons that own state: `Audio` (PipeWire), `Backlight`, `Power` (UPower + session actions), `SystemUsage`, `NightLight`, `Wallpapers`, `Panels` (which popup is open), `LauncherState`, `LockState` (locked/PAM), `Chat` (the conversation with Claude), `Fuzzy`.
-- `components/` — generic UI pieces (`BarPill`, `BarGroup`, `BarPopup`, `ListRow`, `ValueSlider`, …). `BarPopup` owns the panel behaviour more than one panel needs: where it drops (`centered`, `leftAligned`) and whether it has more than one face (`tabs`/`tab`, switched with Tab — the network panel's Wi-Fi/VPN).
+- `components/` — generic UI pieces (`BarPill`, `BarGroup`, `BarPopup`, `ValueSlider`, …). `BarPopup` owns the panel behaviour more than one panel needs: where it drops (`centered`, `leftAligned`) and whether it has more than one face (`tabs`/`tab`, switched with Tab — the network panel's Wi-Fi/VPN).
 - `bar/`, `launcher/`, `lock/` — the actual widgets, composed from the above.
 
 **Each directory has its own `qmldir`, and cross-directory references use relative imports** (`import "../theme"`). There is no module-path import: `import harmonix.theme` is _not_ resolvable, because the config root isn't on Qt's QML import path. A singleton also only works when it is listed in its directory's `qmldir`.
+
+#### Panel rows and the keyboard
+
+Every keyboard stop in a dropdown is one of six row components, all built on `components/NavRow.qml`, which draws the selection outline. `KeyNav` walks them top to bottom with j/k — there is no sideways movement — and hands h, l and Enter to the selected row:
+
+| Row | h / l | Enter |
+| --- | --- | --- |
+| `SliderRow` | move the value through `[from, to]` by `step` | its button (mute), if `button` |
+| `TogglerRow` | — | flip the switch |
+| `PlayerRow` | left / right button | middle button |
+| `StepperRow` | step the value | reset to `defaultValue` |
+| `SelectorRow` | left / right button | `activated` (calendar: back to this month) |
+| `GeneralRow` | — | `clicked` |
+
+Buttons, switches and sliders inside a row are never stops of their own. A new panel control should be one of these six rather than a seventh kind of navigable item. Panels that type (`keyNav: false`: launcher, translator, chat) keep their own key handling.
+
+While any panel is open, `components/PanelScrim.qml` (one per monitor, from `Bar.qml`) covers the screen with a transparent input region holed out over the bar and the open panel: a click anywhere else only closes the panel and never reaches a window. Together with the panel's exclusive keyboard focus this makes panels modal until Escape, q or that outside click. Hyprland's own keybinds are not blocked.
 
 Device state comes from Quickshell's own services (PipeWire, NetworkManager, BlueZ, UPower, MPRIS, StatusNotifier) rather than from polling CLI tools; the only shell-outs left are `scripts/nightlight`, `scripts/wallpaper`, `scripts/translate` and `scripts/chat` (plus `wl-copy`/`wl-paste` beside them), `brightnessctl` writes, and the lock screen's `hyprctl devices -j` poll — Hyprland publishes caps lock and the active layout there but emits no event when either changes.
 

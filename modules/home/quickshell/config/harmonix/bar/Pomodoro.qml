@@ -89,64 +89,19 @@ BarPill {
       }
     }
 
-    RowLayout {
-      id: transport
-
-      Layout.fillWidth: true
+    PlayerRow {
       Layout.topMargin: 2
-      spacing: Theme.popupGap
-
-      // One stop in the keyboard walk rather than three: h and l act on
-      // whichever side button they always mean here, so there is nothing to
-      // walk between with j/k first.
-      readonly property bool navigable: true
-      property bool selected: false
-
-      function adjust(direction: int): void {
-        if (direction < 0)
-          Pomodoro.reset();
-        else
-          Pomodoro.skip();
-      }
-
-      function activate(): void {
-        Pomodoro.toggle();
-      }
-
-      Item {
-        Layout.fillWidth: true
-      }
-
-      IconButton {
-        icon: Icons.minus
-        symbol: true
-        size: Theme.stepperButton
-        tooltipText: "Reset phase"
-        onClicked: Pomodoro.reset()
-      }
-
-      IconButton {
-        icon: Pomodoro.running ? Icons.pauseSymbol : Icons.playSymbol
-        symbol: true
-        size: 42
-        iconSize: Theme.iconSizeLarge
-        active: Pomodoro.running
-        selected: transport.selected
-        tooltipText: Pomodoro.running ? "Pause" : "Start"
-        onClicked: Pomodoro.toggle()
-      }
-
-      IconButton {
-        icon: Icons.plus
-        symbol: true
-        size: Theme.stepperButton
-        tooltipText: Pomodoro.phase === Pomodoro.phaseWork ? "Skip to break" : "Skip to focus"
-        onClicked: Pomodoro.skip()
-      }
-
-      Item {
-        Layout.fillWidth: true
-      }
+      symbol: true
+      leftIcon: Icons.restartSymbol
+      leftTooltip: "Reset phase"
+      middleIcon: Pomodoro.running ? Icons.pauseSymbol : Icons.playSymbol
+      middleTooltip: Pomodoro.running ? "Pause" : "Start"
+      middleActive: Pomodoro.running
+      rightIcon: Icons.skipSymbol
+      rightTooltip: Pomodoro.phase === Pomodoro.phaseWork ? "Skip to break" : "Skip to focus"
+      onLeftClicked: Pomodoro.reset()
+      onMiddleClicked: Pomodoro.toggle()
+      onRightClicked: Pomodoro.skip()
     }
 
     SectionLabel {
@@ -159,10 +114,10 @@ BarPill {
       title: "Focus"
       unit: "min"
       value: Pomodoro.workMinutes
+      defaultValue: Pomodoro.defaultWorkMinutes
       minimum: Pomodoro.minMinutes
       maximum: Pomodoro.maxMinutes
       onMoved: target => Pomodoro.setMinutes(Pomodoro.phaseWork, target)
-      onEditingFinished: popup.refocus()
     }
 
     StepperRow {
@@ -171,10 +126,10 @@ BarPill {
       title: "Break"
       unit: "min"
       value: Pomodoro.breakMinutes
+      defaultValue: Pomodoro.defaultBreakMinutes
       minimum: Pomodoro.minMinutes
       maximum: Pomodoro.maxMinutes
       onMoved: target => Pomodoro.setMinutes(Pomodoro.phaseBreak, target)
-      onEditingFinished: popup.refocus()
     }
   }
 }

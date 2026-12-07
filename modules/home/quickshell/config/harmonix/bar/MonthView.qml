@@ -35,28 +35,12 @@ ColumnLayout {
     root.shownMonth = target.getMonth();
   }
 
-  RowLayout {
-    Layout.fillWidth: true
-    spacing: 4
-
-    IconButton {
-      icon: Icons.chevronLeft
-      size: 26
-      onClicked: root.shift(-1)
-    }
-
-    StyledText {
-      Layout.fillWidth: true
-      horizontalAlignment: Text.AlignHCenter
-      text: Qt.formatDate(new Date(root.shownYear, root.shownMonth, 1), "MMMM yyyy")
-      font.weight: Font.DemiBold
-    }
-
-    IconButton {
-      icon: Icons.chevronRight
-      size: 26
-      onClicked: root.shift(1)
-    }
+  // h and l page through months; Enter comes back to this one.
+  SelectorRow {
+    title: Qt.formatDate(new Date(root.shownYear, root.shownMonth, 1), "MMMM yyyy")
+    onLeftClicked: root.shift(-1)
+    onRightClicked: root.shift(1)
+    onActivated: root.reset()
   }
 
   GridLayout {
