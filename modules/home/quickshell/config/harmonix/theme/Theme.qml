@@ -21,6 +21,12 @@ QtObject {
   // each picking its own, which is what keeps the two reading as one surface
   // across a palette change.
   readonly property real barOpacity: 0.9
+  // The outline the bar wears in Hyprland's panel mode (bar/PanelModeOutline)
+  // copies the active window border: border_size in default/appearance.lua,
+  // and one turn of its gradient per borderangle loop -- speed 30 there is in
+  // tenths of a second.
+  readonly property int barOutlineWidth: 2
+  readonly property int barOutlineTurn: 3000
 
   // Vertical inset of a group inside the bar body.
   readonly property int barPadding: 5
@@ -233,9 +239,9 @@ QtObject {
   // How far the wallpaper is pushed back while the lock is up: 0..1 of
   // MultiEffect's blur, the radius it maps to, and how far the whole image
   // is darkened under it.
-  readonly property real lockBlur: 0.75
+  readonly property real lockBlur: 0.15
   readonly property int lockBlurMax: 64
-  readonly property real lockDim: 0.36
+  readonly property real lockDim: 0.18
   // The slow push-in the wallpaper never stops making, as a fraction of its
   // own size. Small enough that it reads as the image breathing rather than
   // as a zoom going somewhere.
@@ -247,7 +253,7 @@ QtObject {
   // left after the blur.
   readonly property int lockAuroraBlob: 520
   readonly property int lockAuroraDrift: 24000
-  readonly property real lockAuroraOpacity: 0.22
+  readonly property real lockAuroraOpacity: 0.08
   // The field is blurred past all detail, so it is rendered at a fraction of
   // the screen's resolution and scaled up -- a full-resolution gaussian over
   // the whole display, every frame, for an image with no edges in it.

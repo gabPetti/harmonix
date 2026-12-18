@@ -76,7 +76,7 @@ $$$        $$$,     $$$ $$,    $$c$$$cc$$$c     `$$$"``$$$,     $$$`$$$"``$$$,  
       -- list; the picker is the better surface for them.
       { "grr", function() Snacks.picker.lsp_references() end, desc = "LSP references" },
       -- Buffers / UI
-      { "<leader>bD", function() Snacks.bufdelete() end, desc = "Delete buffer (keep layout)" },
+      { "<leader>bd", function() Snacks.bufdelete() end, desc = "Delete buffer" },
       { "<leader>un", function() Snacks.notifier.hide() end, desc = "Dismiss notifications" },
       { "<leader>z", function() Snacks.zen() end, desc = "Toggle zen mode" },
       -- Terminal

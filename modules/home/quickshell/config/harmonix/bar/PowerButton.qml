@@ -11,9 +11,14 @@ BarPill {
   onClicked: popup.toggle()
 
   StyledText {
+    visible: !PanelMode.active
     text: Icons.power
     color: root.active || root.hovered ? Colors.critical : Colors.fgDim
     font.pixelSize: Theme.iconSize
+  }
+
+  PanelKey {
+    panelId: "power"
   }
 
   BarPopup {

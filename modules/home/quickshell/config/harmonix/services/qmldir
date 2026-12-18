@@ -14,3 +14,4 @@ singleton Translator 1.0 Translator.qml
 singleton Chat 1.0 Chat.qml
 singleton LockState 1.0 LockState.qml
 singleton Quotes 1.0 Quotes.qml
+singleton PanelMode 1.0 PanelMode.qml

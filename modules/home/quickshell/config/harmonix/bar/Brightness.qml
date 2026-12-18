@@ -22,9 +22,14 @@ BarPill {
   // visible without spending width on a second icon -- and it is the same
   // cue as the screen itself, which has gone warm.
   StyledText {
+    visible: !PanelMode.active
     text: Icons.brightness(Backlight.percent)
     color: NightLight.active ? Colors.warning : Colors.fg
     font.pixelSize: Theme.iconSize
+  }
+
+  PanelKey {
+    panelId: "brightness"
   }
 
   PercentLabel {

@@ -20,3 +20,4 @@ ToggleSwitch 1.0 ToggleSwitch.qml
 IconButton 1.0 IconButton.qml
 UsageRing 1.0 UsageRing.qml
 Chip 1.0 Chip.qml
+PanelKey 1.0 PanelKey.qml

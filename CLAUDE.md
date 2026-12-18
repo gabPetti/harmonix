@@ -56,7 +56,7 @@ That maps an `~/.config` directory name to a module directory under `modules/hom
 `modules/home/quickshell/config/harmonix` is the whole desktop shell: bar, its popups, the application/wallpaper launcher that replaced rofi, and the lock screen that replaced hyprlock. It is split by concern, one directory per layer:
 
 - `theme/` — `Colors` (matugen palette), `Theme` (all sizes/spacing/durations), `Icons` (Nerd Font glyphs). Nothing else hardcodes a size, colour, or codepoint.
-- `services/` — singletons that own state: `Audio` (PipeWire), `Backlight`, `Power` (UPower + session actions), `SystemUsage`, `NightLight`, `Wallpapers`, `Panels` (which popup is open), `LauncherState`, `LockState` (locked/PAM), `Chat` (the conversation with Claude), `Fuzzy`.
+- `services/` — singletons that own state: `Audio` (PipeWire), `Backlight`, `Power` (UPower + session actions), `SystemUsage`, `NightLight`, `Wallpapers`, `Panels` (which popup is open), `LauncherState`, `LockState` (locked/PAM), `Chat` (the conversation with Claude), `PanelMode` (Hyprland's `panels` submap, from its `submap` event), `Fuzzy`.
 - `components/` — generic UI pieces (`BarPill`, `BarGroup`, `BarPopup`, `ValueSlider`, …). `BarPopup` owns the panel behaviour more than one panel needs: where it drops (`centered`, `leftAligned`) and whether it has more than one face (`tabs`/`tab`, switched with Tab — the network panel's Wi-Fi/VPN).
 - `bar/`, `launcher/`, `lock/` — the actual widgets, composed from the above.
 

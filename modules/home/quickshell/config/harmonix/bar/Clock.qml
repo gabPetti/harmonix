@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import "../theme"
 import "../components"
+import "../services"
 
 BarPill {
   id: root
@@ -24,8 +25,13 @@ BarPill {
     font.weight: Font.DemiBold
   }
 
+  PanelKey {
+    panelId: "calendar"
+  }
+
   StyledText {
-    text: `${Icons.calendar} ${Qt.formatDateTime(clock.date, "dd-MM")}`
+    text: PanelMode.active ? Qt.formatDateTime(clock.date, "dd-MM")
+      : `${Icons.calendar} ${Qt.formatDateTime(clock.date, "dd-MM")}`
     color: Colors.fgDim
   }
 

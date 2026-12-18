@@ -114,7 +114,7 @@ Item {
     // Pulled back towards grey by the same amount, which is what keeps the
     // accent colours in the content reading as the brightest thing on the
     // screen.
-    saturation: -0.25 * root.reveal
+    saturation: -0.1 * root.reveal
   }
 
   // The foot of the screen, where the media card and the hint sit. Rising

@@ -34,6 +34,7 @@ BarPill {
   onScrolled: direction => Translator.cycle(direction)
 
   StyledText {
+    visible: !PanelMode.active
     text: Icons.translateSymbol
     color: Translator.busy ? Colors.accent : Colors.fgDim
     font.family: Theme.symbolFont
@@ -43,6 +44,10 @@ BarPill {
     Behavior on color {
       ColorAnimation { duration: Theme.animNormal }
     }
+  }
+
+  PanelKey {
+    panelId: "translate"
   }
 
   StyledText {

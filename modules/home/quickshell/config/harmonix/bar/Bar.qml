@@ -53,6 +53,11 @@ PanelWindow {
     }
   }
 
+  PanelModeOutline {
+    anchors.fill: body
+    anchors.margins: -Theme.barOutlineWidth
+  }
+
   RowLayout {
     id: leftRow
 

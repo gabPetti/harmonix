@@ -41,55 +41,48 @@ hl.bind(
 
 -- ==> QUICKSHELL BAR PANELS
 -- The dropdowns the bar itself owns, by the panelId each one declares. The
--- panel opens on whichever monitor has focus, and the same bind closes it;
+-- panel opens on whichever monitor has focus, and the same keys close it;
 -- once open it takes the keyboard, so hjkl walks it and q leaves.
-hl.bind(
-	"SUPER + ALT + P",
-	hl.dsp.exec_cmd("qs -c harmonix ipc call panels toggle power"),
-	{ description = "Toggle power panel" }
-)
-hl.bind(
-	"SUPER + ALT + N",
-	hl.dsp.exec_cmd("qs -c harmonix ipc call panels toggle network"),
-	{ description = "Toggle network panel" }
-)
-hl.bind(
-	"SUPER + ALT + B",
-	hl.dsp.exec_cmd("qs -c harmonix ipc call panels toggle bluetooth"),
-	{ description = "Toggle bluetooth panel" }
-)
-hl.bind(
-	"SUPER + ALT + C",
-	hl.dsp.exec_cmd("qs -c harmonix ipc call panels toggle calendar"),
-	{ description = "Toggle calendar panel" }
-)
-hl.bind(
-	"SUPER + ALT + V",
-	hl.dsp.exec_cmd("qs -c harmonix ipc call panels toggle volume"),
-	{ description = "Toggle volume panel" }
-)
-hl.bind(
-	"SUPER + ALT + M",
-	hl.dsp.exec_cmd("qs -c harmonix ipc call panels toggle media"),
-	{ description = "Toggle media panel" }
-)
-hl.bind(
-	"SUPER + ALT + H",
-	hl.dsp.exec_cmd("qs -c harmonix ipc call panels toggle pomodoro"),
-	{ description = "Toggle pomodoro panel" }
-)
-hl.bind(
-	"SUPER + ALT + L",
-	hl.dsp.exec_cmd("qs -c harmonix ipc call panels toggle brightness"),
-	{ description = "Toggle brightness panel" }
-)
-hl.bind(
-	"SUPER + ALT + T",
-	hl.dsp.exec_cmd("qs -c harmonix ipc call panels toggle translate"),
-	{ description = "Toggle translation panel" }
-)
+--
+-- SUPER + AltGr enters a "panels" mode, and a single letter then picks the
+-- panel. A one-step SUPER + AltGr + letter chord can't work here: the laptop
+-- keyboard ghosts several letters while both Alt keys are held, so the letter
+-- never reaches Hyprland. The mode only needs two keys down at once.
+-- The bar shows these letters in place of the icons while the mode is on;
+-- quickshell's services/PanelMode.qml keeps its own copy of the table.
+local panels = {
+	{ key = "P", id = "power", description = "Toggle power panel" },
+	{ key = "N", id = "network", description = "Toggle network panel" },
+	{ key = "B", id = "bluetooth", description = "Toggle bluetooth panel" },
+	{ key = "C", id = "calendar", description = "Toggle calendar panel" },
+	{ key = "V", id = "volume", description = "Toggle volume panel" },
+	{ key = "M", id = "media", description = "Toggle media panel" },
+	{ key = "H", id = "pomodoro", description = "Toggle pomodoro panel" },
+	{ key = "L", id = "brightness", description = "Toggle brightness panel" },
+	{ key = "T", id = "translate", description = "Toggle translation panel" },
+}
 
--- The one panel that isn't behind SUPER + ALT: asking Claude something is a
+-- "reset" drops back to the normal binds after any bind in the mode fires.
+hl.define_submap("panels", "reset", function()
+	for _, panel in ipairs(panels) do
+		-- ignore_mods: the letter still counts if SUPER hasn't been let go yet.
+		hl.bind(
+			panel.key,
+			hl.dsp.exec_cmd("qs -c harmonix ipc call panels toggle " .. panel.id),
+			{ ignore_mods = true, description = panel.description }
+		)
+	end
+	-- Any other key, Escape included, leaves the mode without doing anything.
+	hl.bind("catchall", hl.dsp.submap("reset"))
+end)
+
+-- AltGr is ISO_Level3_Shift on the br layout. Whether MOD5 is already set
+-- while AltGr itself is going down depends on when xkb updates the state, so
+-- both forms are bound; entering the mode twice is harmless.
+hl.bind("SUPER + ISO_Level3_Shift", hl.dsp.submap("panels"), { description = "Enter bar panel mode" })
+hl.bind("SUPER + MOD5 + ISO_Level3_Shift", hl.dsp.submap("panels"), { description = "Enter bar panel mode" })
+
+-- The one panel outside panel mode: asking Claude something is a
 -- thing you do mid-sentence, and the panel takes the keyboard to be typed
 -- into rather than walked with hjkl.
 hl.bind(
@@ -174,6 +167,15 @@ hl.bind("SUPER + CTRL + J", hl.dsp.focus({ direction = "down" }), { description 
 hl.bind("SUPER + CTRL + H", hl.dsp.focus({ direction = "left" }), { description = "Next workspace" })
 hl.bind("SUPER + CTRL + L", hl.dsp.focus({ direction = "right" }), { description = "Previous workspace" })
 hl.bind("SUPER + L", hl.dsp.focus({ workspace = "e+1" }), { description = "Scroll workspaces forward" })
+-- A guest OS in VMware expects SUPER + Tab for itself, so let it through there.
+hl.bind("SUPER + Tab", function()
+	local window = hl.get_active_window()
+	local class = window and window.class and window.class:lower() or ""
+	if class:find("^vmware") or class:find("^vmplayer") then
+		return { ok = false }
+	end
+	hl.dispatch(hl.dsp.focus({ workspace = "e+1" }))
+end, { auto_consuming = true, description = "Scroll workspaces forward" })
 hl.bind("SUPER + H", hl.dsp.focus({ workspace = "e-1" }), { description = "Scroll workspaces back" })
 
 hl.bind("SUPER + S", hl.dsp.workspace.toggle_special(), { description = "Show special workspace" })

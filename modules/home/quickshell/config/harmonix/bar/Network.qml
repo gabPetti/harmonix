@@ -111,12 +111,17 @@ BarPill {
   }
 
   StyledText {
+    visible: !PanelMode.active
     text: root.wiredUp ? Icons.wired
       : !root.wifiOn ? Icons.wifiOff
       : root.activeWifi ? Icons.wifi(root.strength(root.activeWifi))
       : Icons.wifi(0)
     color: root.wiredUp || root.activeWifi ? Colors.fg : Colors.outline
     font.pixelSize: Theme.iconSize
+  }
+
+  PanelKey {
+    panelId: "network"
   }
 
   // A tunnel being up is worth a glyph of its own, and only then: the link

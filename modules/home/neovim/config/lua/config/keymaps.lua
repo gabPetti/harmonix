@@ -22,11 +22,6 @@ map("n", "<C-Down>", "<cmd>resize -2<cr>", { desc = "Decrease window height" })
 map("n", "<C-Left>", "<cmd>vertical resize -2<cr>", { desc = "Decrease window width" })
 map("n", "<C-Right>", "<cmd>vertical resize +2<cr>", { desc = "Increase window width" })
 
--- Buffers. <S-h>/<S-l> cycle buffers too, but live in plugins/bufferline.lua
--- so they follow the tabline's visual order.
-map("n", "<leader>bb", "<cmd>b#<cr>", { desc = "Switch to other buffer" })
-map("n", "<leader>bd", "<cmd>bdelete<cr>", { desc = "Delete buffer" })
-
 -- Files
 -- <cmd>write<cr> leaves insert mode on the way out, so the cursor ends up in
 -- normal mode whichever mode the save was triggered from.

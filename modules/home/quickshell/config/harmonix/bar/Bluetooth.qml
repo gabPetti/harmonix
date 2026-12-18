@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Bluetooth as Bluez
 import "../theme"
 import "../components"
+import "../services"
 
 // Adapter toggle plus a connect menu over BlueZ, which covers what
 // blueman-manager was being opened for.
@@ -40,6 +41,7 @@ BarPill {
   }
 
   StyledText {
+    visible: !PanelMode.active
     text: !root.enabled ? Icons.bluetoothOff
       : root.connected.length > 0 ? Icons.bluetoothConnected
       : Icons.bluetoothOn
@@ -47,6 +49,10 @@ BarPill {
       : root.connected.length > 0 ? Colors.accent
       : Colors.fg
     font.pixelSize: Theme.iconSize
+  }
+
+  PanelKey {
+    panelId: "bluetooth"
   }
 
   BarPopup {

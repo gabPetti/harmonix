@@ -33,6 +33,7 @@ BarPill {
   readonly property color phaseColor: Pomodoro.running ? root.phaseAccent : Colors.fgDim
 
   StyledText {
+    visible: !PanelMode.active
     text: Icons.timerSymbol
     color: root.phaseColor
     font.family: Theme.symbolFont
@@ -42,6 +43,10 @@ BarPill {
     Behavior on color {
       ColorAnimation { duration: Theme.animNormal }
     }
+  }
+
+  PanelKey {
+    panelId: "pomodoro"
   }
 
   StyledText {

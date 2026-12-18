@@ -19,9 +19,14 @@ BarPill {
   onScrolled: direction => Audio.adjustVolume(direction * 0.05)
 
   StyledText {
+    visible: !PanelMode.active
     text: Icons.volume(root.percent, Audio.muted)
     color: Audio.muted ? Colors.outline : Colors.fg
     font.pixelSize: Theme.iconSize
+  }
+
+  PanelKey {
+    panelId: "volume"
   }
 
   PercentLabel {
