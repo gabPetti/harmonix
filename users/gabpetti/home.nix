@@ -28,6 +28,7 @@
     ../../modules/home/pinta
     ../../modules/home/gnome-calculator
     ../../modules/home/qbittorrent
+    ../../modules/home/snapshot
   ];
 
   services.playerctld.enable = true;
