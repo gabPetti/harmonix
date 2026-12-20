@@ -13,6 +13,12 @@
 -- inline over the link via kitty's graphics protocol. It only recognises
 -- links in the filetypes it ships tree-sitter queries for -- the `renderable`
 -- list below -- so that is also where the paste mapping is bound.
+--
+-- Opening a PDF on its own shows the rendered page instead of the raw source.
+-- snacks.image already claims *.pdf with a BufReadCmd that never reads the
+-- file into the buffer, makes the buffer unmodifiable, and turns :w into a
+-- no-op, so the file cannot be changed from here. Paging and zoom, which
+-- snacks lacks, are lua/config/pdf.lua.
 local global_dir = vim.fn.expand("~/Pictures/Attachments")
 
 local renderable = {
@@ -98,6 +104,19 @@ return {
           end
           vim.b[event.buf].harmonix_images_cleared = nil
           vim.api.nvim_exec_autocmds("BufWinEnter", { buffer = event.buf })
+        end,
+      })
+
+      -- snacks sets filetype=image on a file it opened as a picture, right
+      -- before placing page 1, so the viewer only adds its keys and leaves
+      -- the first render to snacks.
+      vim.api.nvim_create_autocmd("FileType", {
+        group = group,
+        pattern = "image",
+        callback = function(event)
+          if vim.api.nvim_buf_get_name(event.buf):lower():match("%.pdf$") then
+            require("config.pdf").attach(event.buf)
+          end
         end,
       })
     end,

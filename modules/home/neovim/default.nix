@@ -30,6 +30,12 @@
     # out to `magick` to convert anything that is not a PNG before drawing it.
     # It is currently only on PATH as another package's transitive dependency.
     imagemagick
+    # ImageMagick hands PDFs to `gs`; without it opening a .pdf in neovim
+    # fails with "FailedToExecuteCommand 'gs'" instead of showing the page.
+    ghostscript
+    # `pdfinfo`, which gives the PDF viewer (lua/config/pdf.lua) page counts
+    # and page sizes.
+    poppler-utils
 
     # Search & Build utilities
     ripgrep
