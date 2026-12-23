@@ -29,7 +29,7 @@ return {
       formatters_by_ft = {
         lua = { "stylua" },
         nix = { "nixpkgs_fmt" }, -- conform's recipe name; the binary is nixpkgs-fmt
-        -- python = { "black" },
+        python = { "black" },
         -- java = { "google-java-format" },
         sh = { "shfmt" },
         bash = { "shfmt" },
